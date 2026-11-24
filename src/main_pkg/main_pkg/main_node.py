@@ -65,6 +65,8 @@ def clbk_laser(msg):
         'front': find_nearest(msg.ranges[120:122]),
         'right': find_nearest(msg.ranges[21:23]),
         'left': find_nearest(msg.ranges[219:221]),
+        'front_left': find_nearest(msg.ranges[169:171]),
+        'front_right': find_nearest(msg.ranges[69:71]),
     }
 
     if target_yaw_ is None:
