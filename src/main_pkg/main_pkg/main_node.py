@@ -38,6 +38,8 @@ last_scan_ = 0.0
 yaw_ = 0.0
 odometer_velocity_ = 0.0
 turn_dir_ = 0.0
+pid_velocity_ = None
+pid_steer_ = None
 
 def sector_range():
     pass
@@ -77,7 +79,7 @@ def find_nearest(list):
 
 #Basic movement method
 def movement():
-    global regions_, tracker_, turn_dir_
+    global regions_, tracker_, turn_dir_, pid_velocity_, pid_speed_
     regions = regions_
 
     #print(tracker_.visionDebug()) # Debug camera print, similar to the LiDAR print below, to be used for the Camera functionality.
@@ -98,14 +100,14 @@ def movement():
         l_side = min(regions['left'], 2.0)
         r_side = min(regions['right'], 2.0)
         msg.angular.z = clamp(pid_steer_.control(0.0, r_side - l_side), -0.5, 0.5)
-        msg.linear.x = 0.15 # TODO: Re-add pid control to speed.
+        msg.linear.x = clamp(pid_velocity_.control(regions['front'], 0.6), 0.05, 0.2)
     return msg
 
 def really_basic_controller(r):
     """
-      Temporary, just exists to prove the network connection
-      to the physical robot actually works.
-      """
+    Temporary, just exists to prove the network connection
+    to the physical robot actually works.
+    """
     if r['front'] < 0.6:
         return -0.8
     if r['left'] < 0.4:
