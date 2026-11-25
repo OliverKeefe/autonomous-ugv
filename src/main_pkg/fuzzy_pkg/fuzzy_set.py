@@ -31,7 +31,7 @@ class SingletonFuzzySet:
     def __init__(self, c):
         self.c = c
 
-    def membership(self, input_val: float | int):
+    def membership(self, input_val: float | int) -> float:
         return mf.singleton(input_val, self.c)
 
 class SigmoidalFuzzySet:
@@ -39,5 +39,5 @@ class SigmoidalFuzzySet:
         self.a = a
         self.c = c
 
-    def membership(self, input_val: float | int):
+    def membership(self, input_val: float | int) -> float:
         return mf.sigmoidal(input_val, self.a, self.c)
