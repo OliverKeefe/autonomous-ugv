@@ -51,11 +51,12 @@ class LinguisticVariable:
     def fuzzify(self, x: float) -> dict[str, float]:
         pass
 
-@dataclass
-class Rule:
-    antecedents: List[tuple[str, str]]
-    consequent: str
-    operator: str = "AND"
+
+@dataclass(frozen=True)
+class FuzzyRule:
+    antecedents: tuple[FuzzyCondition, str]
+    consequent: FuzzyCondition
+    operator: Literal["AND"] | Literal["OR"] = "AND"
     weight: float = 1.0
 
 @dataclass(frozen=True)
