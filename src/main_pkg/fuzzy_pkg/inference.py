@@ -57,3 +57,8 @@ class Rule:
     consequent: str
     operator: str = "AND"
     weight: float = 1.0
+
+@dataclass(frozen=True)
+class FuzzyCondition:
+    variable: str
+    term: str
