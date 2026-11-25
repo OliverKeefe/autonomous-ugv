@@ -41,6 +41,9 @@ class Mamdani(__Inference):
 
 class LinguisticVariable:
     def __init__(self, name: str, universe: tuple[float, float]):
+        lo, hi = universe
+        if lo >= hi:
+            raise ValueError(f"{name}: universe lower bound (lo) must be below upper bound (hi).")
         self.name = name
         self.universe = universe
         self.terms: dict[str, FuzzySet] = {}
@@ -49,7 +52,22 @@ class LinguisticVariable:
         pass
 
     def fuzzify(self, x: float) -> dict[str, float]:
-        pass
+        """
+        Return membership degree [0, 1] for each crisp value.
+
+        :param x: floating point input value.
+        :return: fuzzy values.
+        """
+
+        lo, hi = self.universe
+        x = clamp(x, lo, hi)
+
+        memberships: dict[str, float] = {}
+
+        for term, s in self.terms.items():
+            degree = s.membership(x)
+            memberships[term] = degree
+        return memberships
 
 
 @dataclass(frozen=True)
