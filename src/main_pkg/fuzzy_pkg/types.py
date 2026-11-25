@@ -1,13 +1,5 @@
-from typing import TypeAlias, Set
+from typing import Protocol, runtime_checkable
 
-from fuzzy_pkg.fuzzy_set import (
-    TrapezoidalFuzzySet,
-    GaussianFuzzySet,
-    SingletonFuzzySet,
-    TriangularFuzzySet,
-    SigmoidalFuzzySet
-)
-
-# Type alias for Fuzzy Sets.
-FuzzySet: TypeAlias = TrapezoidalFuzzySet | GaussianFuzzySet | SingletonFuzzySet \
-                     | TriangularFuzzySet | SigmoidalFuzzySet
+@runtime_checkable
+class FuzzySet(Protocol):
+    def membership(self, x: float) -> float: ...
