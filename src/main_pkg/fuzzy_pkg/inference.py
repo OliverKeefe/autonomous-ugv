@@ -39,7 +39,7 @@ class Mamdani(__Inference):
     def defuzzify(self):
         pass
 
-class LinguisticVariable:
+class FuzzyVariable:
     def __init__(self, name: str, universe: tuple[float, float]):
         lo, hi = universe
         if lo >= hi:
