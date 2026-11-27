@@ -1,7 +1,8 @@
 <h1 align="center">Autonomous Unmanned Ground Vehicle</h1>
-
 <div align="center">
-
+    <img src="/docs/media/robos/limo4-obstacle-avoid.gif" width="50%" alt="Limo4 Pro Driving About">
+</div>
+<div align="center">
 <img src="https://img.shields.io/badge/ROS_2-22314E.svg?style=flat-square&logo=ros&logoColor=white" alt="ROS 2">
 <img src="https://img.shields.io/badge/C%2B%2B_17-00599C.svg?style=flat-square&logo=cplusplus&logoColor=white" alt="C++">
 <img src="https://img.shields.io/badge/Python_3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
@@ -11,17 +12,9 @@
 </div>
 
 ## 🤖 Overview
-A ROS 2-based autonomous navigation system for Robotic Unmanned Ground Vehicles (UGVs), built and tested on the **AgileX Robotics Limo 4 Pro** platform and simulated in Gazebo / MuJoCo. The project provides implementations of traditional control theory, computer vision (OpenCV) and RL-based navigation. Additionally, support for high-level instructions given by humans in natural language are to be implemented.
+A ROS2 based self-driving and autonomous navigation model for Robotic Rovers, Unmanned Ground Vehicles (UGVs) and Self-Driving Cars, built and tested on the **AgileX Robotics Limo 4 Pro** platform and simulated in Gazebo / MuJoCo. The project provides implementations of traditional control theory, Computer Vision and Reinforcement Learning. Additionally, support for high-level instructions given by humans in natural language are to be implemented (though this feature might well end up being a complete gimmick so it's a while off yet).
 
-## 🛣️ Feature Roadmap
 
-- [x] Implement PID Controller
-- [x] Add LiDAR in Gazebo sim
-- [ ] Implement Fuzzy Logic Controller
-- [ ] Implement Computer Vision and Camera Drivers
-- [ ] Implement Reinforcement Learning / Goal-Oriented Navigation
-- [ ] Implement Obstacle Avoidance
-- [ ] Implement Natural Language Instruction
 
 ## ⚙️ Getting Started
 
@@ -113,6 +106,11 @@ this repo's launch files.)
 Run colcon **from the repository root** (`autonomous-ugv/`), never from inside
 `src/`. **An FYI To Myself** Sourcing must also happen from the repo root :
 
+> [!WARNING]
+> If you're running on ROS2 Lyrical Luth, you may be required to source from
+> `/opt/ros/lyrical/setup.zsh` or `/opt/ros/lyrical/setup.bash` depending on your shell.
+> This is an issue I need to fix at some point.
+
 ### Bash
 ```shell
 cd ~/autonomous-ugv && source install/local_setup.bash
@@ -134,6 +132,8 @@ ros2 launch limo_sim limo_world.launch.py
 ```
 
 ### Running a Simulation
+
+
 ```shell
 colcon build && ros2 run main_pkg main_node -mode simulation
 ```
@@ -148,3 +148,10 @@ colcon build && ros2 run main_pkg main_node -mode simulation
 ros2 pkg prefix limo_sim   # should print path under this repo's install/
 ros2 launch limo_sim limo_world.launch.py
 ```
+
+### Running on Real Robot
+
+```shell
+colcon build && ros2 run main_pkg main_node -mode physical
+```
+
