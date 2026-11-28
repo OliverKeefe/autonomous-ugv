@@ -67,3 +67,16 @@ class Universe:
 class FuzzyCondition:
     variable: str
     term: str
+
+@dataclass(frozen=True)
+class FuzzyRule:
+    antecedents: tuple[FuzzyCondition, str]
+    consequent: FuzzyCondition
+    operator: Literal["AND"] | Literal["OR"] = "AND"
+    weight: float = 1.0
+
+    def __post__init__(self):
+        if not self.antecedents:
+            raise ValueError("A rule needs at least one antecedent")
+        if not 0.0 <= self.weight <= 1.0:
+            raise ValueError(f"Rule weight must be between [0, 1], got {self.weight}")
