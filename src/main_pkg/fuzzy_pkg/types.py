@@ -1,5 +1,9 @@
 from typing import Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable, Literal
 
 @runtime_checkable
 class FuzzySet(Protocol):
     def membership(self, x: float) -> float: ...
+    @property
+    def name(self)-> str: ...
+    def membership(self, element: float) -> float: ...
