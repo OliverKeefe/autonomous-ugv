@@ -24,7 +24,7 @@ class MonotonicFuzzySet(Protocol):
 
 class FuzzyVariable:
     def __init__(self, name: str, universe: Universe, *fuzzy_sets: FuzzySet):
-        self._fuzzy_sets = dict[str, FuzzySet] = \
+        self._fuzzy_sets: dict[str, FuzzySet] = \
             {fuzzy_set.name: fuzzy_set for fuzzy_set in fuzzy_sets}
         self.name = name
         self.universe = universe
@@ -36,9 +36,6 @@ class FuzzyVariable:
 
     def __getitem__(self, term: str) -> dict[str, FuzzySet]:
         return self._terms
-
-    def __setitem__(self, name: str, fs: FuzzySet) -> None:
-            self._fuzzy_sets[name] = fs
 
     def add_term(self, fs: FuzzySet) -> None:
         """
