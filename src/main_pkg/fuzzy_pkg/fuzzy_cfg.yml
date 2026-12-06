@@ -1,0 +1,53 @@
+velocity_config:
+  error_universe: [-0.6, 4.4]
+  rate_universe: [-1.0, 1.0]
+  error_sets:
+    # triangle(left, peak, right)
+    negative: [-1.2, -0.6, 0.0]
+    zero: [-0.3, 0.0, 0.3]
+    positive: [0.0, 0.6, 5.0]
+  rate_sets:
+    decreasing: [-1.5, -1.0, 0.0]
+    steady: [-0.3, 0.0, 0.3]
+    increasing: [0.0, 1.0, 1.5]
+
+steering_config:
+  error_universe: [-2.0, 2.0]
+  rate_universe: [-2.0, 2.0]
+  error_sets:
+    negative: [-3.0, -2.0, 0.0]
+    zero: [-0.5, 0.0, 0.5]
+    positive: [0.0, 2.0, 3.0]
+  rate_sets:
+    decreasing: [-3.0, -2.0, 0.0]
+    steady: [-0.5, 0.0, 0.5]
+    increasing: [0.0, 2.0, 3.0]
+
+rules:
+  - error: negative
+    rate: decreasing
+    output: high
+  - error: negative
+    rate: steady
+    output: high
+  - error: negative
+    rate: increasing
+    output: medium
+  - error: zero
+    rate: decreasing
+    output: medium
+  - error: zero
+    rate: steady
+    output: low
+  - error: zero
+    rate: increasing
+    output: medium
+  - error: positive
+    rate: decreasing
+    output: medium
+  - error: positive
+    rate: steady
+    output: high
+  - error: positive
+    rate: increasing
+    output: high
