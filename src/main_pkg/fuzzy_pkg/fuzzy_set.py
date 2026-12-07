@@ -1,4 +1,21 @@
-from fuzzy_funcs import MembershipFunction as mf
+from typing import runtime_checkable, Protocol
+
+from fuzzy_pkg.fuzzy_funcs import MembershipFunction as mf
+
+
+@runtime_checkable
+class FuzzySet(Protocol):
+    @property
+    def name(self) -> str: ...
+    def membership(self, element: float) -> float: ...
+
+@runtime_checkable
+class MonotonicFuzzySet(Protocol):
+    """Tsukamoto inference requires consequent sets whose membership can be inverted."""
+    @property
+    def name(self) -> str: ...
+    def membership(self, element: float) -> float: ...
+    def inverse(self, alpha: float) -> float: ...
 
 class TrapezoidalFuzzySet:
     def __init__(self, a, b, c, d):
