@@ -3,6 +3,8 @@ import time
 import traceback
 from typing import Dict
 
+from fuzzy_pkg.fuzzy_controller import fuzzy_pid, calc_err_rate, STEERING_CONFIG, STEERING_GAINS, VELOCITY_CONFIG, \
+    VELOCITY_GAINS
 from main_pkg.args import mode_argument
 mode_argument()
 
@@ -38,8 +40,11 @@ last_scan_ = 0.0
 yaw_ = 0.0
 odometer_velocity_ = 0.0
 turn_dir_ = 0.0
+
 pid_velocity_ = None
 pid_steer_ = None
+prev_velocity_error_ = None
+prev_steering_error_ = None
 
 def sector_range():
     pass
@@ -74,14 +79,67 @@ def clbk_laser(msg):
 
     twstmsg_ = movement()
 
+    apply_fuzzy_tuning()
+    twstmsg_ = movement()
 
 def find_nearest(list):
     f_list = filter(lambda item: item > 0.0, list)  # exclude zeros
     return min(min(f_list, default=10), 10)
 
+def gains_of(pid):
+    """Snapshot a PID's current gains, used as the fuzzy fallback."""
+    return {
+        'kp': pid.curr_kp(),
+        'ki': pid.curr_ki(),
+        'kd': pid.curr_kd(),
+    }
+
+
+def apply_fuzzy_tuning():
+    """Four-step fuzzy tuning for the velocity and steering PIDs."""
+    global prev_velocity_error_, prev_steering_error_
+
+    if pid_velocity_ is None or pid_steer_ is None:
+        return
+
+    velocity_error = regions_['front'] - 0.6
+    left = min(regions_['left'], 2.0)
+    right = min(regions_['right'], 2.0)
+    steering_error = left - right
+
+    velocity_rate = calc_err_rate(velocity_error, prev_velocity_error_)
+    steering_rate = calc_err_rate(steering_error, prev_steering_error_)
+
+    prev_velocity_error_ = velocity_error
+    prev_steering_error_ = steering_error
+
+    velocity_gains = fuzzy_pid(
+        velocity_error,
+        velocity_rate,
+        VELOCITY_CONFIG,
+        VELOCITY_GAINS,
+        gains_of(pid_velocity_),
+    )
+    steering_gains = fuzzy_pid(
+        steering_error,
+        steering_rate,
+        STEERING_CONFIG,
+        STEERING_GAINS,
+        gains_of(pid_steer_),
+    )
+
+    pid_velocity_.update_kp(velocity_gains['kp'])
+    pid_velocity_.update_ki(velocity_gains['ki'])
+    pid_velocity_.update_kd(velocity_gains['kd'])
+
+    pid_steer_.update_kp(steering_gains['kp'])
+    pid_steer_.update_ki(steering_gains['ki'])
+    pid_steer_.update_kd(steering_gains['kd'])
+
+
 #Basic movement method
 def movement():
-    global regions_, tracker_, turn_dir_, pid_velocity_, pid_speed_
+    global regions_, tracker_, turn_dir_, pid_velocity_, pid_steer_
     regions = regions_
 
     #print(tracker_.visionDebug()) # Debug camera print, similar to the LiDAR print below, to be used for the Camera functionality.
@@ -95,6 +153,8 @@ def movement():
             turn_dir_ = 1.0 if regions['left'] > regions['right'] else -1.0
             pid_steer_.reset()
             pid_velocity_.reset()
+            prev_steering_error_ = None
+            prev_velocity_error_ = None
         msg.linear.x = 0.0
         msg.angular.z = 0.8 * turn_dir_
     else:
