@@ -1,8 +1,9 @@
 from fuzzy_pkg.fuzzy_set import TriangularFuzzySet
-from fuzzy_pkg.fuzzy_var import FuzzyVariable
-from fuzzy_pkg.rules import FuzzyRule
-from fuzzy_pkg.universe import Universe
-from fuzzy_pkg.condition import FuzzyCondition
+from fuzzy_pkg.types import FuzzyRule
+from fuzzy_pkg.types import Universe
+from fuzzy_pkg.types import FuzzyCondition
+
+from fuzzy_pkg.types import FuzzifiedVars
 from utils.safety import clamp
 
 """Linguistic Terms for FuzzyController"""
@@ -66,7 +67,7 @@ STEERING_GAINS = {
     "high": {"kp": 0.40, "ki": 0.0, "kd": 1.00},
 }
 
-def fuzzify(error: float, error_rate:float ,
+def fuzzify(error: float, error_rate: float ,
             cfg: dict) -> dict[str, dict[str, float]]:
     """ Convert crisp error and error-rate into membership degrees. """
     err_lo, err_hi = cfg["error_universe"]
@@ -90,20 +91,13 @@ def calc_err_rate(curr_err: float, prev_err: float| None) -> float:
         return 0.0
     return curr_err - prev_err
 
-def _firing_strengths():
-    pass
-
-def error_rate():
-    pass
-
-def infer(fuzzified_vars: dict[str, dict[str, float]]) -> dict[str, float]:
-    #TODO: Refactor out to _firing_strengths function
+def infer(f: FuzzifiedVars) -> dict[str, float]:
     strengths = {term: 0.0 for term in OUTPUT_TERMS}
 
     for (error_term, rate_term), output_term in RULES.items():
         strength = min(
-            fuzzified_vars["error"][error_term],
-            fuzzified_vars["rate"][rate_term],
+            f["error"][error_term],
+            f["rate"][rate_term],
         )
         strengths[output_term] = max(strengths[output_term], strength)
 
