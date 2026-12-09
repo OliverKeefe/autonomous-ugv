@@ -20,42 +20,6 @@ class MonotonicFuzzySet(Protocol):
     def membership(self, element: float) -> float: ...
     def inverse(self, alpha: float) -> float: ...
 
-class FuzzyVariable:
-    def __init__(self, name: str, universe: Universe, *fuzzy_sets: FuzzySet):
-        self._fuzzy_sets: dict[str, FuzzySet] = \
-            {fuzzy_set.name: fuzzy_set for fuzzy_set in fuzzy_sets}
-        self.name = name
-        self.universe = universe
-        self._terms: dict[str, FuzzySet] = {}
-
-    @property
-    def terms(self) -> Mapping[str, FuzzySet]:
-        return self._terms
-
-    def __getitem__(self, term: str) -> dict[str, FuzzySet]:
-        return self._terms
-
-    def add_term(self, fs: FuzzySet) -> None:
-        """
-        Add a new linguistic term to Fuzzy Variable.
-
-        :param fs: a FuzzySet.
-        """
-        if fs.name in self._terms:
-            raise ValueError(f"{self.name}: term '{fs.name}' is already defined.")
-        self._terms[fs.name] = fs
-
-    def fuzzify(self, x: float) -> dict[str, float]:
-        """
-        Return membership degree [0, 1] for each crisp value.
-
-        :param x: floating point input value.
-        :return: fuzzy values.
-        """
-        lo, hi = self.universe.lower_bound, self.universe.upper_bound
-        x = clamp(x, lo, hi)
-        return {name: fs.membership(x) for name, fs in self._terms.items()}
-
 @dataclass(frozen=True)
 class Universe:
     upper_bound: float
