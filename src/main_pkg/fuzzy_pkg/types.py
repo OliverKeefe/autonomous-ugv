@@ -1,12 +1,10 @@
 from collections.abc import Mapping, Callable, Sequence
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable, Literal
+from typing import Protocol, runtime_checkable, Literal, TypeAlias
 
 from utils.safety import clamp
 
-""" Operator alias """
-AggregateOperator = Callable[[Sequence,[float]], float]
-Memberships = Mapping[str, Mapping[str, float]]
+FuzzifiedVars: TypeAlias = dict[str, dict[str, float]]
 
 @runtime_checkable
 class FuzzySet(Protocol):
