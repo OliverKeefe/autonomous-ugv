@@ -1,0 +1,37 @@
+# Obstacle avoidance fuzzy controller.
+# Inputs are LiDAR distances (m); outputs are velocity (m/s) and turn rate (rad/s).
+terms:
+  output: [hard_left, soft_left, straight, soft_right, hard_right]
+  outputs: [velocity, turn_rate]
+
+inputs:
+  # [lower_bound, upper_bound]
+  # triangle(left, peak, right); a left point below the universe acts as a shoulder.
+  front:
+    universe: [0.0, 3.0]
+    sets:
+      near: [-3.0, 0.2, 0.7]
+      medium: [0.4, 0.8, 1.2]
+      far: [0.9, 3.0, 6.0]
+  # The diagonals see the followed wall at ~0.57 m (0.4 m / cos 45),
+  # so "near" ends below that to avoid fighting the wall follower.
+  front_left:
+    universe: [0.0, 3.0]
+    sets:
+      near: [-3.0, 0.15, 0.45]
+      medium: [0.3, 0.6, 1.0]
+      far: [0.7, 3.0, 6.0]
+  front_right:
+    universe: [0.0, 3.0]
+    sets:
+      near: [-3.0, 0.15, 0.45]
+      medium: [0.3, 0.6, 1.0]
+      far: [0.7, 3.0, 6.0]
+
+# Crisp output per output term (positive turn_rate = turn left).
+output_table:
+  hard_left: {velocity: 0.0, turn_rate: 0.8}
+  soft_left: {velocity: 0.1, turn_rate: 0.4}
+  straight: {velocity: 0.2, turn_rate: 0.0}
+  soft_right: {velocity: 0.1, turn_rate: -0.4}
+  hard_right: {velocity: 0.0, turn_rate: -0.8}

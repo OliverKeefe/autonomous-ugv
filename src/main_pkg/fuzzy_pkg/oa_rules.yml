@@ -1,0 +1,29 @@
+# Obstacle avoidance rules.
+# Each rule maps to fuzzy_pkg.types.FuzzyRule; each condition to FuzzyCondition.
+# operator (AND | OR) defaults to AND, weight (0-1) defaults to 1.0.
+# Left turns are preferred, since the robot follows the right wall.
+rules:
+  # Blocked ahead: turn towards the open side.
+  - if: [{variable: front, term: near}, {variable: front_left, term: far}]
+    then: {variable: action, term: hard_left}
+  - if: [{variable: front, term: near}, {variable: front_left, term: medium}]
+    then: {variable: action, term: hard_left}
+  - if: [{variable: front, term: near}, {variable: front_left, term: near}, {variable: front_right, term: far}]
+    then: {variable: action, term: hard_right}
+  - if: [{variable: front, term: near}, {variable: front_left, term: near}, {variable: front_right, term: medium}]
+    then: {variable: action, term: hard_right}
+  # Dead end: spin left.
+  - if: [{variable: front, term: near}, {variable: front_left, term: near}, {variable: front_right, term: near}]
+    then: {variable: action, term: hard_left}
+
+  # Obstacle getting closer ahead: slow down and start turning.
+  - if: [{variable: front, term: medium}]
+    then: {variable: action, term: soft_left}
+  - if: [{variable: front, term: far}]
+    then: {variable: action, term: straight}
+
+  # Obstacle on a diagonal: steer away from it.
+  - if: [{variable: front_right, term: near}]
+    then: {variable: action, term: soft_left}
+  - if: [{variable: front_left, term: near}]
+    then: {variable: action, term: soft_right}
