@@ -44,7 +44,7 @@ class FuzzyRule:
     operator: Literal["AND", "OR"] = "AND"
     weight: float = 1.0
 
-    def __post__init__(self):
+    def __post_init__(self):
         if not self.antecedents:
             raise ValueError("A rule needs at least one antecedent")
         if self.operator not in ("AND", "OR"):
