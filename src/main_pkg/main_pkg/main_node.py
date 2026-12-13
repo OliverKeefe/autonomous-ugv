@@ -23,6 +23,7 @@ from main_pkg.marker_node import MarkerTracker
 from pidc_pkg.pidc import PIDController
 
 from utils.safety import clamp
+from behaviours.wall_following import FollowWall
 
 mynode_ = None
 pub_ = None
@@ -47,6 +48,11 @@ pid_velocity_ = None
 pid_steer_ = None
 prev_velocity_error_ = None
 prev_steering_error_ = None
+
+behaviour_controller_ = None
+wall_follower_ = None
+fuzzy_wall_follower_ = None
+avoidance_ = None
 
 def sector_range():
     pass
@@ -81,8 +87,6 @@ def clbk_laser(msg):
 
     twstmsg_ = movement()
 
-    apply_fuzzy_tuning()
-    twstmsg_ = movement()
 
 def find_nearest(list):
     f_list = filter(lambda item: item > 0.0, list)  # exclude zeros
@@ -97,74 +101,30 @@ def gains_of(pid):
     }
 
 
-def apply_fuzzy_tuning():
-    """Four-step fuzzy tuning for the velocity and steering PIDs."""
-    global prev_velocity_error_, prev_steering_error_
-
-    if pid_velocity_ is None or pid_steer_ is None:
-        return
-
-    velocity_error = regions_['front'] - 0.6
-    left = min(regions_['left'], 2.0)
-    right = min(regions_['right'], 2.0)
-    steering_error = left - right
-
-    velocity_rate = calc_err_rate(velocity_error, prev_velocity_error_)
-    steering_rate = calc_err_rate(steering_error, prev_steering_error_)
-
-    prev_velocity_error_ = velocity_error
-    prev_steering_error_ = steering_error
-
-    velocity_gains = fuzzy_pid(
-        velocity_error,
-        velocity_rate,
-        VELOCITY_CONFIG,
-        VELOCITY_GAINS,
-        gains_of(pid_velocity_),
-    )
-    steering_gains = fuzzy_pid(
-        steering_error,
-        steering_rate,
-        STEERING_CONFIG,
-        STEERING_GAINS,
-        gains_of(pid_steer_),
-    )
-
-    pid_velocity_.update_kp(velocity_gains['kp'])
-    pid_velocity_.update_ki(velocity_gains['ki'])
-    pid_velocity_.update_kd(velocity_gains['kd'])
-
-    pid_steer_.update_kp(steering_gains['kp'])
-    pid_steer_.update_ki(steering_gains['ki'])
-    pid_steer_.update_kd(steering_gains['kd'])
-
-
 #Basic movement method
 def movement():
     global regions_, tracker_, turn_dir_, pid_velocity_, pid_steer_
     regions = regions_
 
     #print(tracker_.visionDebug()) # Debug camera print, similar to the LiDAR print below, to be used for the Camera functionality.
-
     print(f"[LiDAR]  Left: {regions['left']:.2f} | Front: {regions['front']:.2f}\n | Right: {regions['right']:.2f}\n")
 
     msg = Twist()
 
-    if regions['front'] <= 0.5 or (turn_dir_ != 0.0 and regions['front'] < 0.8):
-        if turn_dir_ == 0.0:  # decides once when entering.
-            turn_dir_ = 1.0 if regions['left'] > regions['right'] else -1.0
-            pid_steer_.reset()
-            pid_velocity_.reset()
-            prev_steering_error_ = None
-            prev_velocity_error_ = None
-        msg.linear.x = 0.0
-        msg.angular.z = 0.8 * turn_dir_
-    else:
-        turn_dir_ = 0.0
-        l_side = min(regions['left'], 2.0)
-        r_side = min(regions['right'], 2.0)
-        msg.angular.z = clamp(pid_steer_.control(0.0, r_side - l_side), -0.5, 0.5)
-        msg.linear.x = clamp(pid_velocity_.control(regions['front'], 0.6), 0.05, 0.2)
+    # By default, robot starts following right wall using fuzzy logic tunning of the PID controller.
+    ref_velocity, ref_turn_rate = fuzzy_wall_follower_.behaviour_state(regions['front'], regions['right'],regions['front_right'])
+
+    # Fuzzy obstacle avoidance takes over as obstacles get closer.
+    oa_velocity, oa_turn_rate = avoidance_.behaviour_state(regions['front_left'], regions['front'], regions['front_right'])
+    oa_weight = avoidance_.activation(regions['front_left'], regions['front'], regions['front_right'])
+    ref_weight = 1.0 - oa_weight
+
+    velocity, turn_rate = blend([
+        (oa_weight, oa_velocity, oa_turn_rate),
+        (ref_weight, ref_velocity, ref_turn_rate),
+    ])
+    msg.linear.x = velocity
+    msg.angular.z = turn_rate
     return msg
 
 def really_basic_controller(r):
@@ -191,7 +151,12 @@ def stop():
     return msg
 
 def main():
-    global pub_, mynode_, tracker_, pid_steer_, pid_velocity_
+    global pub_, mynode_, tracker_, pid_steer_, pid_velocity_, wall_follower_, fuzzy_wall_follower_, avoidance_
+
+    pid_wall_ = PIDController(kp=1.0, ki=0.0, kd=0.2, dt=0.1)  # starting gains, tune these
+    wall_follower_ = FollowWall(target=0.4, pid=pid_wall_)
+    fuzzy_wall_follower_ = FuzzyFollowWall(target=0.4, pid=pid_wall_)
+    avoidance_ = ObstacleAvoidance()
 
     rclpy.init()
     mynode_ = rclpy.create_node('reading_laser')
