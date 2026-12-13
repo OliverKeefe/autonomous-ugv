@@ -3,8 +3,10 @@ import time
 import traceback
 from typing import Dict
 
-from fuzzy_pkg.fuzzy_controller import fuzzy_pid, calc_err_rate, STEERING_CONFIG, STEERING_GAINS, VELOCITY_CONFIG, \
-    VELOCITY_GAINS
+from behaviours.fuzzy_wall_following import FuzzyFollowWall
+from behaviours.avoid_obstacle import ObstacleAvoidance
+from blender.blended_behaviour import blend
+from fuzzy_pkg.fuzzy_controller import fuzzy_pid, calc_err_rate
 from main_pkg.args import mode_argument
 mode_argument()
 
