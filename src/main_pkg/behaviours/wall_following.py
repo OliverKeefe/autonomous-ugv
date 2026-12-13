@@ -3,7 +3,7 @@ from enum import Enum
 
 from pidc_pkg.pidc import PIDController
 
-class _States(Enum):
+class WallFollowStates(Enum):
     TURN_LEFT = 0,
     SEARCH_FOR_WALL = 1,
     FOLLOW_WALL = 2
@@ -27,7 +27,7 @@ class FollowWall:
                  margin: float=0.2,
                  ):
         self.search_velocity = search_velocity_ratio * cruise_velocity
-        self.state = _States.FOLLOW_WALL
+        self.state = WallFollowStates.FOLLOW_WALL
         self.target = target
         self.pid = pid
         self.pid.out_limits = (-max_turn_rate, max_turn_rate)
@@ -125,11 +125,11 @@ class FollowWall:
 
         # Select behaviour state.
         if front_blocked:
-            new_state = _States.TURN_LEFT
+            new_state = WallFollowStates.TURN_LEFT
         elif lost_wall:
-            new_state = _States.SEARCH_FOR_WALL
+            new_state = WallFollowStates.SEARCH_FOR_WALL
         else:
-            new_state = _States.FOLLOW_WALL
+            new_state = WallFollowStates.FOLLOW_WALL
 
         # Clears stale integrals / derivatives when switching behaviour states to prevent
         # lingering gains polluting future output.
@@ -137,9 +137,9 @@ class FollowWall:
             self.pid.reset()
             self.state = new_state
 
-        if self.state == _States.TURN_LEFT:
+        if self.state == WallFollowStates.TURN_LEFT:
             return 0.0, self.corner_turn_rate
-        if self.state == _States.SEARCH_FOR_WALL:
+        if self.state == WallFollowStates.SEARCH_FOR_WALL:
             return self.search_velocity, -self.search_turn_rate
 
         wall_distance = self._get_wall_distance(rd, ahead_rd)
