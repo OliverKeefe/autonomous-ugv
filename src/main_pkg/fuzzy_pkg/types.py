@@ -39,7 +39,7 @@ class FuzzyCondition:
 
 @dataclass(frozen=True)
 class FuzzyRule:
-    antecedents: tuple[FuzzyCondition, str]
+    antecedents: tuple[FuzzyCondition, ...]
     consequent: FuzzyCondition
     operator: Literal["AND", "OR"] = "AND"
     weight: float = 1.0
