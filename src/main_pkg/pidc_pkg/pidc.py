@@ -55,11 +55,6 @@ class PIDController:
         self.candidate = max(integral_lo, min(integral_hi, (self.integral + (err * dt))))
         self.integral_clamp(_proportional, out_hi, out_lo, _derivative, err)
 
-
-        #self.integral += err * dt
-        #low, high = self.integral_limits  # Prevents windup.
-        #self.integral = max(low, min(high, self.integral))
-
         _integral = self.ki * self.integral
         control = max(out_lo, min(out_hi, _proportional + _integral + _derivative))
 
@@ -76,6 +71,7 @@ class PIDController:
         self.prev_err = 0
         self._prev_measured = None
         self._last_time = None
+        self.candidate = None
 
     def update_kp(self, new_kp):
         self.kp = new_kp
