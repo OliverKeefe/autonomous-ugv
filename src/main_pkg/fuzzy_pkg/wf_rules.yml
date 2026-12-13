@@ -1,0 +1,22 @@
+# IF error is E AND rate is R THEN gains are OUTPUT_TERM
+# Each rule maps to fuzzy_pkg.types.FuzzyRule; each condition to FuzzyCondition.
+# operator (AND | OR) defaults to AND, weight (0-1) defaults to 1.0.
+rules:
+  - if: [{variable: error, term: negative}, {variable: rate, term: falling}]
+    then: {variable: gains, term: high}
+  - if: [{variable: error, term: negative}, {variable: rate, term: steady}]
+    then: {variable: gains, term: high}
+  - if: [{variable: error, term: negative}, {variable: rate, term: rising}]
+    then: {variable: gains, term: medium}
+  - if: [{variable: error, term: zero}, {variable: rate, term: falling}]
+    then: {variable: gains, term: medium}
+  - if: [{variable: error, term: zero}, {variable: rate, term: steady}]
+    then: {variable: gains, term: low}
+  - if: [{variable: error, term: zero}, {variable: rate, term: rising}]
+    then: {variable: gains, term: medium}
+  - if: [{variable: error, term: positive}, {variable: rate, term: falling}]
+    then: {variable: gains, term: medium}
+  - if: [{variable: error, term: positive}, {variable: rate, term: steady}]
+    then: {variable: gains, term: high}
+  - if: [{variable: error, term: positive}, {variable: rate, term: rising}]
+    then: {variable: gains, term: high}

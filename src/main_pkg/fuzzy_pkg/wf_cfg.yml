@@ -1,0 +1,43 @@
+# Linguistic terms used by the fuzzy controller.
+terms:
+  error: [negative, zero, positive]
+  rate: [falling, steady, rising]
+  output: [low, medium, high]
+  gains: [kp, ki, kd]
+
+velocity_config:
+  # [lower_bound, upper_bound]
+  error_universe: [-0.6, 4.4]
+  rate_universe: [-1.0, 1.0]
+  error_sets:
+    # triangle(left, peak, right)
+    negative: [-1.2, -0.6, 0.0]
+    zero: [-0.3, 0.0, 0.3]
+    positive: [0.0, 0.6, 5.0]
+  rate_sets:
+    falling: [-1.5, -1.0, 0.0]
+    steady: [-0.3, 0.0, 0.3]
+    rising: [0.0, 1.0, 1.5]
+
+steering_config:
+  error_universe: [-2.0, 2.0]
+  rate_universe: [-2.0, 2.0]
+  error_sets:
+    negative: [-3.0, -2.0, 0.0]
+    zero: [-0.5, 0.0, 0.5]
+    positive: [0.0, 2.0, 3.0]
+  rate_sets:
+    falling: [-3.0, -2.0, 0.0]
+    steady: [-0.5, 0.0, 0.5]
+    rising: [0.0, 2.0, 3.0]
+
+# Gain table per output term.
+velocity_gains:
+  low: {kp: 0.15, ki: 0.0, kd: 0.0}
+  medium: {kp: 0.20, ki: 0.0, kd: 0.0}
+  high: {kp: 0.28, ki: 0.0, kd: 0.0}
+
+steering_gains:
+  low: {kp: 0.20, ki: 0.0, kd: 0.40}
+  medium: {kp: 0.30, ki: 0.0, kd: 0.80}
+  high: {kp: 0.40, ki: 0.0, kd: 1.00}
